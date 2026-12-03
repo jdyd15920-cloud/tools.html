@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تتبع الموقع وفحص اليوزر</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --inner: #0b1220;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 11px 8px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 190px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--inner);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-sec {
+      background: #2563eb;
+    }
+
+    .box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .link-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+
+    .link-card:hover {
+      border-color: var(--accent);
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>صفحة تتبع الموقع وفحص اليوزر</h1>
+      <p>أداة مستقلة على المتصفح بدون تسجيل دخول</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="geo">تتبع الموقع</button>
+      <button type="button" class="tab-btn" data-tab="user">فحص اليوزر</button>
+      <button type="button" class="tab-btn" data-tab="log">التقرير</button>
+    </div>
+
+    <section id="geo" class="panel active">
+      <h2>تحديد وتتبع الموقع الجغرافي</h2>
+      <p class="desc">يتم طلب الموقع عبر المتصفح بعد موافقتك على الإذن وعرض الإحداثيات ورابط الخريطة.</p>
+      <button type="button" class="btn" id="btn-geo">جلب الموقع الآن</button>
+      <div id="geo-out" class="box" style="display:none;"></div>
+    </section>
+
+    <section id="user" class="panel">
+      <h2>فحص اسم المستخدم</h2>
+      <p class="desc">اكتب اسم المستخدم بدون رمز @ لفتح روابط البحث السريعة على المنصات العامة.</p>
+      <div class="row">
+        <input type="text" id="user-input" placeholder="مثال: qutaiba" />
+        <button type="button" class="btn" id="btn-user">فحص اليوزر</button>
+      </div>
+      <div id="user-out" class="links"></div>
+    </section>
+
+    <section id="log" class="panel">
+      <h2>توثيق التقرير</h2>
+      <p class="desc">يجمع آخر بيانات للموقع أو اليوزر الذي فحصته في نص جاهز للنسخ.</p>
+      <div class="row">
+        <button type="button" class="btn" id="btn-report">إنشاء التقرير</button>
+        <button type="button" class="btn btn-sec" id="btn-copy">نسخ التقرير</button>
+      </div>
+      <div id="report-out" class="box" style="display:none;"><pre id="report-text"></pre></div>
+    </section>
+  </div>
+
+  <script>
+    let lastGeo = null;
+    let lastUser = "";
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("btn-geo").addEventListener("click", () => {
+      const out = document.getElementById("geo-out");
+      out.style.display = "block";
+
+      if (!navigator.geolocation) {
+        out.textContent = "المتصفح لا يدعم تحديد الموقع.";
+        return;
+      }
+
+      out.textContent = "جاري طلب الموقع...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const acc = Math.round(pos.coords.accuracy);
+          const mapUrl = `https://www.google.com/maps?q=${lat},${lon}`;
+          lastGeo = { lat, lon, acc, mapUrl };
+
+          out.innerHTML = `
+            <div><strong>خط العرض:</strong> ${lat}</div>
+            <div><strong>خط الطول:</strong> ${lon}</div>
+            <div><strong>الدقة التقريبية:</strong> ${acc} متر</div>
+            <div><a href="${mapUrl}" target="_blank" rel="noopener" style="color:#38bdf8;">فتح الموقع على خرائط Google</a></div>
+          `;
+        },
+        (err) => {
+          out.textContent = "تعذر تحديد الموقع: " + err.message;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    const sites = [
+      { name: "Telegram", base: "https://t.me/" },
+      { name: "TikTok", base: "https://www.tiktok.com/@" },
+      { name: "Instagram", base: "https://www.instagram.com/" },
+      { name: "X", base: "https://x.com/" },
+      { name: "GitHub", base: "https://github.com/" },
+      { name: "YouTube", base: "https://www.youtube.com/@" }
+    ];
+
+    document.getElementById("btn-user").addEventListener("click", () => {
+      const val = document.getElementById("user-input").value.trim().replace(/^@+/, "");
+      const out = document.getElementById("user-out");
+      out.innerHTML = "";
+
+      if (!val) {
+        out.innerHTML = `<div class="box">أدخل اسم مستخدم أولًا.</div>`;
+        return;
+      }
+
+      lastUser = val;
+      sites.forEach((s) => {
+        const a = document.createElement("a");
+        a.className = "link-card";
+        a.href = s.base + encodeURIComponent(val);
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.innerHTML = `<span>${s.name}</span><span class="tag">فتح ↗</span>`;
+        out.appendChild(a);
+      });
+    });
+
+    document.getElementById("btn-report").addEventListener("click", () => {
+      const box = document.getElementById("report-out");
+      const pre = document.getElementById("report-text");
+      const time = new Date().toLocaleString("ar");
+
+      let txt = `الوقت: ${time}\n`;
+      txt += lastUser ? `اليوزر: @${lastUser}\n` : `اليوزر: لم يتم إدخاله\n`;
+      if (lastGeo) {
+        txt += `خط العرض: ${lastGeo.lat}\nخط الطول: ${lastGeo.lon}\nالدقة: ${lastGeo.acc} م\nالخريطة: ${lastGeo.mapUrl}\n`;
+      } else {
+        txt += `الموقع: لم يتم جلبه\n`;
+      }
+
+      pre.textContent = txt;
+      box.style.display = "block";
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", () => {
+      const txt = document.getElementById("report-text").textContent;
+      if (!txt.trim()) return;
+      navigator.clipboard?.writeText(txt);
+    });
+  </script>
+</body>
+</html>
